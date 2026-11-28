@@ -347,6 +347,7 @@ npm test
 - OEIS A000609, Number of threshold functions of n or fewer variables [https://oeis.org/A000609](https://oeis.org/A000609)
 - W3C, ARIA Authoring Practices Guide, Tabs Pattern [https://www.w3.org/WAI/ARIA/apg/patterns/tabs/](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
 - Yoshinao Mori, Python 3-nensei Deep Learning no Shikumi (in Japanese), Shoeisha, 2023 (the source of the notebook code)
+- Sixteen Gate Lattice (Day130) [https://ipusiron.github.io/sixteen-gate-lattice/](https://ipusiron.github.io/sixteen-gate-lattice/): See all 16 two-input logic operations on one diagram, from loosest to strictest, including where NAND and XOR sit and how NAND alone builds all 16
 
 ---
 

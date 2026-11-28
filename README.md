@@ -386,6 +386,7 @@ npm test
 - OEIS A000609, Number of threshold functions of n or fewer variables [https://oeis.org/A000609](https://oeis.org/A000609)
 - W3C, ARIA Authoring Practices Guide, Tabs Pattern [https://www.w3.org/WAI/ARIA/apg/patterns/tabs/](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
 - 森巧尚『Python 3年生 ディープラーニングのしくみ』翔泳社、2023年（ノートブックのコードの元）
+- Sixteen Gate Lattice（Day130）[https://ipusiron.github.io/sixteen-gate-lattice/](https://ipusiron.github.io/sixteen-gate-lattice/)：2つの条件から作れる16の論理演算を、厳しさの順に1枚の図で見る。NANDとXORが16の演算のどこにあるか、NANDだけで16の演算をすべて作れることを確かめられる。
 
 ---
 
