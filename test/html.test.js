@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import { read, load, core } from './load.js';
 
 const html = read('index.html');
@@ -184,4 +185,56 @@ test('localStorage は try で囲んで読み書きする（使えない環境�
     total += uses;
   }
   assert.equal(total, 4);
+});
+
+// 入力と結果の欄だけ用意して、画面のイベント処理を通す。
+function form() {
+  const fields = new Map();
+  function field(id) {
+    if (!fields.has(id)) fields.set(id, {
+      value: id.endsWith('-format') ? 'text' : '',
+      addEventListener(type, fn) { this[type] = fn; },
+      replaceChildren() {}
+    });
+    return fields.get(id);
+  }
+  const document = {
+    getElementById: field,
+    querySelector: () => ({ value: 'encrypt' }),
+    querySelectorAll: () => []
+  };
+  const source = read('js/app.js').split('  if (document.readyState')[0];
+  vm.runInNewContext(source + '  initOtp(); initFunctions(); })();', {
+    document, PotpCore: C, PotpMessages: { t: key => key }, crypto
+  });
+  return field;
+}
+
+test('平文・鍵・形式の変更時に前のサンプル案内や長さの誤りを消す', () => {
+  const el = form();
+  for (const id of ['otp-input', 'otp-key', 'otp-input-format', 'otp-key-format']) {
+    el('otp-sample').click();
+    assert.ok(el('otp-status').textContent);
+    el(id).input();
+    assert.equal(el('otp-status').textContent, '');
+    el('otp-input').value = 'ABC';
+    el('otp-run').click();
+    assert.equal(el('otp-status').textContent, 'err.lengthMismatch');
+    el(id).change();
+    assert.equal(el('otp-status').textContent, '');
+  }
+});
+
+test('16の関数の入力が空か上限を超えたときは前の鍵を隠し、鍵を作れないようにする', () => {
+  const el = form();
+  for (const text of ['あ'.repeat(Math.ceil(C.MAX_BYTES / 3)), '']) {
+    el('fn-sample').click();
+    assert.ok(el('fn-key-info').textContent);
+    assert.equal(el('fn-random-key').disabled, false);
+    el('fn-plain').value = text;
+    el('fn-plain').input();
+    assert.equal(el('fn-key-info').textContent, '');
+    assert.equal(el('fn-cipher').textContent, '');
+    assert.equal(el('fn-random-key').disabled, true);
+  }
 });
