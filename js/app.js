@@ -385,15 +385,14 @@
       });
     }
     for (const which of ['input', 'key']) {
+      const edited = () => {
+        clearResult();
+        setStatus(null);
+        renderInfo(which);
+      };
       for (const ev of ['input', 'change']) {
-        $(`otp-${which}`).addEventListener(ev, () => {
-          clearResult();
-          renderInfo(which);
-        });
-        $(`otp-${which}-format`).addEventListener(ev, () => {
-          clearResult();
-          renderInfo(which);
-        });
+        $(`otp-${which}`).addEventListener(ev, edited);
+        $(`otp-${which}-format`).addEventListener(ev, edited);
       }
     }
     $('otp-run').addEventListener('click', runOtp);
@@ -568,7 +567,8 @@
     const info = $('fn-plain-info');
     info.className = 'field-info';
     info.textContent = fnState.note ? t(fnState.note) : '';
-    for (const id of ['fn-cipher', 'fn-recovered', 'fn-leak']) setText(id, '');
+    for (const id of ['fn-key-info', 'fn-cipher', 'fn-recovered', 'fn-leak']) setText(id, '');
+    $('fn-random-key').disabled = !r.ok || !r.bytes.length;
     if (!r.ok) {
       info.className = 'field-info error';
       info.textContent = t('err.tooLong', { field: t('field.plain'), n: r.length, max: C.MAX_BYTES });
@@ -576,7 +576,6 @@
     }
     const p = r.bytes;
     if (!p.length) {
-      setText('fn-key-info', '');
       info.textContent = t('fn.empty');
       return;
     }
@@ -622,8 +621,9 @@
       renderFnExperiment();
     });
     $('fn-random-key').addEventListener('click', () => {
-      const p = C.utf8($('fn-plain').value);
-      fnState.key = C.randomBytes(p.length, (a) => crypto.getRandomValues(a));
+      const r = C.parseInput($('fn-plain').value, 'text');
+      if (!r.ok || !r.bytes.length) return;
+      fnState.key = C.randomBytes(r.bytes.length, (a) => crypto.getRandomValues(a));
       fnState.note = null;
       renderFnExperiment();
     });
